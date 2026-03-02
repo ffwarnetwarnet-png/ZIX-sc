@@ -1,0 +1,192 @@
+--// ZIX HUB PRO V3
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+--------------------------------------------------
+-- GUI
+--------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "ZIX_HUB_PRO_V3"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+--------------------------------------------------
+-- FLOAT BUTTON
+--------------------------------------------------
+local openBtn = Instance.new("TextButton")
+openBtn.Size = UDim2.new(0,60,0,60)
+openBtn.Position = UDim2.new(0.05,0,0.5,0)
+openBtn.Text = "ZIX"
+openBtn.BackgroundColor3 = Color3.fromRGB(0,255,170)
+openBtn.TextColor3 = Color3.new(0,0,0)
+openBtn.Parent = gui
+openBtn.Active = true
+Instance.new("UICorner",openBtn).CornerRadius = UDim.new(1,0)
+
+--------------------------------------------------
+-- MAIN HUB
+--------------------------------------------------
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0,0,0,0)
+main.Position = UDim2.new(0.35,0,0.3,0)
+main.BackgroundColor3 = Color3.fromRGB(15,15,15)
+main.Visible = false
+main.Parent = gui
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
+
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = Color3.fromRGB(0,255,170)
+stroke.Thickness = 2
+
+--------------------------------------------------
+-- TITLE
+--------------------------------------------------
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundTransparency = 1
+title.Text = "⚡ ZIX HUB PRO V3"
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(0,255,170)
+title.Font = Enum.Font.GothamBold
+title.Parent = main
+
+--------------------------------------------------
+-- STATUS
+--------------------------------------------------
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1,0,0,25)
+status.Position = UDim2.new(0,0,0,40)
+status.BackgroundTransparency = 1
+status.Text = "STATUS : READY 😈"
+status.TextColor3 = Color3.new(1,1,1)
+status.Parent = main
+
+--------------------------------------------------
+-- BOOST BUTTON
+--------------------------------------------------
+local boost = Instance.new("TextButton")
+boost.Size = UDim2.new(1,-20,0,45)
+boost.Position = UDim2.new(0,10,0,75)
+boost.Text = "BOOST OFF"
+boost.BackgroundColor3 = Color3.fromRGB(40,40,40)
+boost.TextColor3 = Color3.new(1,1,1)
+boost.Parent = main
+Instance.new("UICorner",boost)
+
+--------------------------------------------------
+-- CLOSE BUTTON
+--------------------------------------------------
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(1,-20,0,45)
+close.Position = UDim2.new(0,10,0,130)
+close.Text = "CLOSE HUB"
+close.BackgroundColor3 = Color3.fromRGB(60,60,60)
+close.TextColor3 = Color3.new(1,1,1)
+close.Parent = main
+Instance.new("UICorner",close)
+
+--------------------------------------------------
+-- OPEN HUB
+--------------------------------------------------
+openBtn.MouseButton1Click:Connect(function()
+
+	main.Visible = true
+	
+	main.Size = UDim2.new(0,0,0,0)
+
+	TweenService:Create(
+		main,
+		TweenInfo.new(0.4,Enum.EasingStyle.Back),
+		{Size = UDim2.new(0,330,0,190)}
+	):Play()
+end)
+
+--------------------------------------------------
+-- CLOSE HUB
+--------------------------------------------------
+close.MouseButton1Click:Connect(function()
+
+	local tween = TweenService:Create(
+		main,
+		TweenInfo.new(0.3),
+		{Size = UDim2.new(0,0,0,0)}
+	)
+	
+	tween:Play()
+	tween.Completed:Wait()
+	main.Visible = false
+end)
+
+--------------------------------------------------
+-- BOOST SYSTEM
+--------------------------------------------------
+local enabled=false
+
+boost.MouseButton1Click:Connect(function()
+
+	enabled = not enabled
+	
+	if enabled then
+		boost.Text="BOOST ON 😈"
+		boost.BackgroundColor3=Color3.fromRGB(0,170,120)
+		status.Text="STATUS : BOOST ACTIVE"
+	else
+		boost.Text="BOOST OFF"
+		boost.BackgroundColor3=Color3.fromRGB(40,40,40)
+		status.Text="STATUS : READY"
+	end
+end)
+
+--------------------------------------------------
+-- DRAG FUNCTION (BUTTON + HUB)
+--------------------------------------------------
+local function dragify(obj)
+
+	local dragging=false
+	local dragInput,startPos,dragStart
+
+	local function update(input)
+		local delta=input.Position-dragStart
+		obj.Position=UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset+delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset+delta.Y
+		)
+	end
+
+	obj.InputBegan:Connect(function(input)
+		if input.UserInputType==Enum.UserInputType.MouseButton1
+		or input.UserInputType==Enum.UserInputType.Touch then
+			
+			dragging=true
+			dragStart=input.Position
+			startPos=obj.Position
+			
+			input.Changed:Connect(function()
+				if input.UserInputState==Enum.UserInputState.End then
+					dragging=false
+				end
+			end)
+		end
+	end)
+
+	obj.InputChanged:Connect(function(input)
+		if input.UserInputType==Enum.UserInputType.MouseMovement
+		or input.UserInputType==Enum.UserInputType.Touch then
+			dragInput=input
+		end
+	end)
+
+	UIS.InputChanged:Connect(function(input)
+		if input==dragInput and dragging then
+			update(input)
+		end
+	end)
+end
+
+dragify(openBtn)
+dragify(main)
